@@ -12,6 +12,8 @@ export interface ProductItem {
   ctaType: 'info' | 'waitlist';
   modalHeading: string;
   modalBody: string;
+  url: string;
+  previewImage: string;
 }
 
 export interface NavItem {

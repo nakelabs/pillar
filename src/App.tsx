@@ -10,15 +10,13 @@ import {
 } from './components';
 import { PRODUCTS, TOP_NAV_ITEMS } from './data';
 import { useEscapeKey } from './hooks';
-import { NavItem, ProductId, ProductItem } from './types';
+import { NavItem, ProductId } from './types';
 
 export const App: React.FC = () => {
   const [activeProductId, setActiveProductId] = useState<ProductId | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [ecosystemOpen, setEcosystemOpen] = useState(false);
   const [activeNavModal, setActiveNavModal] = useState<NavItem | null>(null);
-  const [activeProductModal, setActiveProductModal] =
-    useState<ProductItem | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const activeProduct = useMemo(
@@ -27,8 +25,7 @@ export const App: React.FC = () => {
   );
 
   const handleEscape = useCallback(() => {
-    if (activeProductModal || activeNavModal) {
-      setActiveProductModal(null);
+    if (activeNavModal) {
       setActiveNavModal(null);
       return;
     }
@@ -49,13 +46,7 @@ export const App: React.FC = () => {
     }
 
     setActiveProductId(null);
-  }, [
-    activeProductModal,
-    activeNavModal,
-    aboutOpen,
-    ecosystemOpen,
-    mobileMenuOpen
-  ]);
+  }, [activeNavModal, aboutOpen, ecosystemOpen, mobileMenuOpen]);
 
   useEscapeKey(handleEscape);
 
@@ -64,7 +55,6 @@ export const App: React.FC = () => {
   };
 
   const handleSelectNavItem = (item: NavItem) => {
-    setActiveProductModal(null);
     if (item.id === 'about') {
       setActiveNavModal(null);
       setEcosystemOpen(false);
@@ -82,11 +72,6 @@ export const App: React.FC = () => {
     setAboutOpen(false);
     setEcosystemOpen(false);
     setActiveNavModal(item);
-  };
-
-  const handleOpenProductModal = (product: ProductItem) => {
-    setActiveNavModal(null);
-    setActiveProductModal(product);
   };
 
   const handleSelectEcosystemProduct = (id: ProductId) => {
@@ -128,17 +113,14 @@ export const App: React.FC = () => {
         onSelectNavItem={handleSelectNavItem}
       />
 
-      <Centerpiece
-        activeProduct={activeProduct}
-        onReset={handleReset}
-        onOpenProductModal={handleOpenProductModal}
-      />
+      <Centerpiece activeProduct={activeProduct} onReset={handleReset} />
 
       <ProductDock
         products={PRODUCTS}
         activeProductId={activeProductId}
         onHoverSelect={(id) => setActiveProductId(id)}
         onClickSelect={(id) => setActiveProductId(id)}
+        onHoverClear={handleReset}
       />
 
       <AboutView
@@ -162,12 +144,9 @@ export const App: React.FC = () => {
       />
 
       <Modal
-        productModal={activeProductModal}
+        productModal={null}
         navModal={activeNavModal}
-        onClose={() => {
-          setActiveProductModal(null);
-          setActiveNavModal(null);
-        }}
+        onClose={() => setActiveNavModal(null)}
         onSelectEcosystemProduct={handleSelectEcosystemProduct}
       />
     </div>
